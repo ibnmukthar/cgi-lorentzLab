@@ -1,0 +1,26 @@
+{
+  "name": "lorentz-lab",
+  "version": "1.0.0",
+  "description": "Interactive special relativity visualization",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibnmukthar/cgi-lorentzLab.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ibnmukthar/cgi-lorentzLab/issues"
+  },
+  "homepage": "https://github.com/ibnmukthar/cgi-lorentzLab#readme",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}

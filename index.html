@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lorentz Lab - Special Relativity Visualization</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Lorentz Lab</h1>
+      <p class="subtitle">Interactive Special Relativity Visualization</p>
+    </header>
+
+    <main>
+      <div id="scene-container">
+        <canvas id="webgl-canvas"></canvas>
+      </div>
+      <div id="diagram-container">
+        <canvas id="minkowski-canvas"></canvas>
+      </div>
+    </main>
+
+    <div id="controls">
+      <div class="control-group">
+        <label>Reference Frame:</label>
+        <button id="btn-ground" class="frame-btn active">Ground Frame</button>
+        <button id="btn-train" class="frame-btn">Train Frame</button>
+      </div>
+
+      <div class="control-group">
+        <label for="velocity-slider">Velocity (v/c):</label>
+        <input type="range" id="velocity-slider" min="0" max="0.95" step="0.01" value="0">
+        <span id="velocity-value">0.00</span>
+      </div>
+
+      <div class="control-group info">
+        <span>γ = <span id="gamma-value">1.00</span></span>
+        <span>L₀ = <span id="proper-length">10.0</span> m</span>
+        <span>L = <span id="observed-length">10.0</span> m</span>
+      </div>
+
+      <div class="control-group">
+        <button id="btn-measure">Measure Length</button>
+        <button id="btn-reset">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

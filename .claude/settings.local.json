@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /Users/muhammad/Documents/GitHub/cgi-lorentzLab ls-tree:*)",
+      "Bash(git -C /Users/muhammad/Documents/GitHub/cgi-lorentzLab status)",
+      "Bash(git -C /Users/muhammad/Documents/GitHub/cgi-lorentzLab show:*)",
+      "WebSearch"
+    ]
+  }
+}
