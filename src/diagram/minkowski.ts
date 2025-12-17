@@ -234,31 +234,88 @@ export class MinkowskiDiagram {
     const ctx = this.ctx;
     const x = 10;
     let y = 20;
-    const lineHeight = 18;
+    const lineHeight = 16;
 
-    ctx.font = '11px monospace';
+    ctx.font = '10px monospace';
 
     // Light cone
     ctx.fillStyle = this.colors.lightCone;
-    ctx.fillRect(x, y - 8, 15, 2);
-    ctx.fillText('Light cone', x + 20, y);
+    ctx.fillRect(x, y - 6, 12, 2);
+    ctx.fillText('Light cone (c=1)', x + 16, y);
     y += lineHeight;
 
     // Platform
     ctx.fillStyle = this.colors.platformWorldline;
-    ctx.fillRect(x, y - 8, 15, 2);
-    ctx.fillText('Platform observers', x + 20, y);
+    ctx.fillRect(x, y - 6, 12, 2);
+    ctx.fillText('Platform observers', x + 16, y);
     y += lineHeight;
 
     // Train
     ctx.fillStyle = this.colors.trainWorldline;
-    ctx.fillRect(x, y - 8, 15, 2);
-    ctx.fillText('Train (front/back)', x + 20, y);
+    ctx.fillRect(x, y - 6, 12, 2);
+    ctx.fillText('Train worldlines', x + 16, y);
     y += lineHeight;
 
     // Simultaneity
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('━ Simultaneity line', x, y);
+    ctx.fillStyle = '#aaaaaa';
+    ctx.fillText('━ Simultaneity', x, y);
+  }
+
+  /**
+   * Draw measurement markers and length comparison
+   */
+  private drawMeasurement(state: SimulationState): void {
+    if (!state.measureMode) return;
+
+    const ctx = this.ctx;
+    const t = state.time;
+    const backX = state.trainBackPosition;
+    const frontX = state.trainFrontPosition;
+
+    // Draw vertical measurement lines at endpoints
+    ctx.setLineDash([4, 4]);
+
+    // Back measurement line
+    this.drawLine(backX, 0, backX, t + 2, '#ffff00', 1);
+
+    // Front measurement line
+    this.drawLine(frontX, 0, frontX, t + 2, '#ffff00', 1);
+
+    ctx.setLineDash([]);
+
+    // Draw measurement bracket at current time
+    const bracketY = t + 0.5;
+    this.drawLine(backX, bracketY, frontX, bracketY, '#ffff00', 2);
+
+    // Draw measurement label
+    const midX = (backX + frontX) / 2;
+    const p = this.toCanvas(midX, bracketY + 1);
+    ctx.fillStyle = '#ffff00';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`L = ${state.observedTrainLength.toFixed(1)}`, p.x, p.y);
+    ctx.textAlign = 'left';
+  }
+
+  /**
+   * Draw frame indicator
+   */
+  private drawFrameIndicator(state: SimulationState): void {
+    const ctx = this.ctx;
+    const { width } = this.canvas;
+
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'right';
+
+    if (state.frame === 'ground') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('Ground Frame (S)', width - 10, 20);
+    } else {
+      ctx.fillStyle = this.colors.lightCone;
+      ctx.fillText("Train Frame (S')", width - 10, 20);
+    }
+
+    ctx.textAlign = 'left';
   }
 
   /**
@@ -279,6 +336,8 @@ export class MinkowskiDiagram {
     this.drawTrainWorldlines(state);
     this.drawSimultaneityLine(state);
     this.drawNowMarkers(state);
+    this.drawMeasurement(state);
     this.drawLegend();
+    this.drawFrameIndicator(state);
   }
 }

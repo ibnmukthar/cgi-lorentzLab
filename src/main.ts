@@ -16,6 +16,7 @@ const btnGround = document.getElementById('btn-ground') as HTMLButtonElement;
 const btnTrain = document.getElementById('btn-train') as HTMLButtonElement;
 const btnMeasure = document.getElementById('btn-measure') as HTMLButtonElement;
 const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
+const pausedIndicator = document.getElementById('paused-indicator') as HTMLDivElement;
 
 // Initialize state
 const state = new SimulationState();
@@ -46,12 +47,14 @@ btnGround.addEventListener('click', () => {
   state.frame = 'ground';
   btnGround.classList.add('active');
   btnTrain.classList.remove('active');
+  updateUI();
 });
 
 btnTrain.addEventListener('click', () => {
   state.frame = 'train';
   btnTrain.classList.add('active');
   btnGround.classList.remove('active');
+  updateUI();
 });
 
 btnMeasure.addEventListener('click', () => {
@@ -66,6 +69,48 @@ btnReset.addEventListener('click', () => {
   btnTrain.classList.remove('active');
   btnMeasure.classList.remove('active');
   updateUI();
+});
+
+// Keyboard shortcuts for presentation
+document.addEventListener('keydown', (e) => {
+  switch (e.key.toLowerCase()) {
+    case 'g':
+      // Ground frame
+      btnGround.click();
+      break;
+    case 't':
+      // Train frame
+      btnTrain.click();
+      break;
+    case 'm':
+      // Toggle measure mode
+      btnMeasure.click();
+      break;
+    case 'r':
+      // Reset
+      btnReset.click();
+      break;
+    case ' ':
+      // Pause/play
+      e.preventDefault();
+      state.paused = !state.paused;
+      pausedIndicator.classList.toggle('visible', state.paused);
+      break;
+    case 'arrowup':
+      // Increase velocity
+      e.preventDefault();
+      state.velocity = Math.min(0.95, state.velocity + 0.05);
+      velocitySlider.value = state.velocity.toString();
+      updateUI();
+      break;
+    case 'arrowdown':
+      // Decrease velocity
+      e.preventDefault();
+      state.velocity = Math.max(0, state.velocity - 0.05);
+      velocitySlider.value = state.velocity.toString();
+      updateUI();
+      break;
+  }
 });
 
 // Animation loop
@@ -86,8 +131,16 @@ function animate(time: number): void {
 
   // Render 3D scene
   renderer.clear();
-  renderer.render(train.getDrawData());
-  renderer.render(platform.getDrawData());
+
+  // Render platform (background)
+  for (const drawData of platform.getDrawData()) {
+    renderer.render(drawData);
+  }
+
+  // Render train (foreground)
+  for (const drawData of train.getDrawData()) {
+    renderer.render(drawData);
+  }
 
   // Render Minkowski diagram
   diagram.render(state);

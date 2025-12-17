@@ -158,3 +158,68 @@ button#btn-measure.active {
   background: #ff6b6b;
   color: #0d0d1a;
 }
+
+.control-group.shortcuts {
+  font-size: 0.75rem;
+  color: #666;
+  font-family: 'Courier New', monospace;
+}
+
+/* Scene overlays */
+#scene-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.scene-label {
+  position: absolute;
+  font-size: 0.75rem;
+  font-family: 'Courier New', monospace;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.train-label {
+  top: 10px;
+  left: 10px;
+  color: #ff6b6b;
+}
+
+.platform-label {
+  bottom: 10px;
+  left: 10px;
+  color: #4ecdc4;
+}
+
+#paused-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(0, 0, 0, 0.7);
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  display: none;
+  pointer-events: none;
+}
+
+#paused-indicator.visible {
+  display: block;
+}
+
+#diagram-title {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  font-size: 0.7rem;
+  color: #666;
+  font-family: 'Courier New', monospace;
+}

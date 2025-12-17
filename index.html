@@ -16,17 +16,23 @@
     <main>
       <div id="scene-container">
         <canvas id="webgl-canvas"></canvas>
+        <div id="scene-overlay">
+          <div class="scene-label train-label">Train (proper length L₀)</div>
+          <div class="scene-label platform-label">Platform observers</div>
+        </div>
+        <div id="paused-indicator">PAUSED</div>
       </div>
       <div id="diagram-container">
         <canvas id="minkowski-canvas"></canvas>
+        <div id="diagram-title">Minkowski Spacetime Diagram</div>
       </div>
     </main>
 
     <div id="controls">
       <div class="control-group">
         <label>Reference Frame:</label>
-        <button id="btn-ground" class="frame-btn active">Ground Frame</button>
-        <button id="btn-train" class="frame-btn">Train Frame</button>
+        <button id="btn-ground" class="frame-btn active">Ground Frame (G)</button>
+        <button id="btn-train" class="frame-btn">Train Frame (T)</button>
       </div>
 
       <div class="control-group">
@@ -42,8 +48,12 @@
       </div>
 
       <div class="control-group">
-        <button id="btn-measure">Measure Length</button>
-        <button id="btn-reset">Reset</button>
+        <button id="btn-measure">Measure (M)</button>
+        <button id="btn-reset">Reset (R)</button>
+      </div>
+
+      <div class="control-group shortcuts">
+        <span>Space: Pause | ↑↓: Velocity</span>
       </div>
     </div>
   </div>
