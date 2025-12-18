@@ -17,6 +17,10 @@ const btnTrain = document.getElementById('btn-train') as HTMLButtonElement;
 const btnMeasure = document.getElementById('btn-measure') as HTMLButtonElement;
 const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
 const pausedIndicator = document.getElementById('paused-indicator') as HTMLDivElement;
+const platformClockTime = document.getElementById('platform-clock-time') as HTMLSpanElement;
+const trainClockTime = document.getElementById('train-clock-time') as HTMLSpanElement;
+const measureFlash = document.getElementById('measure-flash') as HTMLDivElement;
+const measureLabel = document.getElementById('measure-label') as HTMLDivElement;
 
 // Initialize state
 const state = new SimulationState();
@@ -35,6 +39,17 @@ function updateUI(): void {
   gammaValue.textContent = state.gamma.toFixed(2);
   properLength.textContent = state.trainProperLength.toFixed(1);
   observedLength.textContent = state.observedTrainLength.toFixed(1);
+}
+
+// Update measure mode label with actual measurement values
+function updateMeasureLabel(): void {
+  const measured = state.observedTrainLength.toFixed(1);
+  const proper = state.trainProperLength.toFixed(1);
+  if (state.velocity > 0) {
+    measureLabel.innerHTML = `<strong>Measured Length: ${measured} m</strong><br><span class="measure-detail">Contracted from ${proper} m (γ = ${state.gamma.toFixed(2)})</span>`;
+  } else {
+    measureLabel.innerHTML = `<strong>Measured Length: ${measured} m</strong><br><span class="measure-detail">No contraction (v = 0)</span>`;
+  }
 }
 
 // Event listeners
@@ -60,6 +75,26 @@ btnTrain.addEventListener('click', () => {
 btnMeasure.addEventListener('click', () => {
   state.measureMode = !state.measureMode;
   btnMeasure.classList.toggle('active', state.measureMode);
+  measureLabel.classList.toggle('visible', state.measureMode);
+
+  // When measure mode activates: pause simulation and show measurement
+  if (state.measureMode) {
+    // Pause simulation to freeze the measurement moment
+    state.paused = true;
+    pausedIndicator.classList.add('visible');
+
+    // Trigger flash effect
+    measureFlash.classList.remove('active');
+    void measureFlash.offsetWidth;
+    measureFlash.classList.add('active');
+
+    // Update measurement label with actual values
+    updateMeasureLabel();
+  } else {
+    // Resume simulation when exiting measure mode
+    state.paused = false;
+    pausedIndicator.classList.remove('visible');
+  }
 });
 
 btnReset.addEventListener('click', () => {
@@ -68,6 +103,7 @@ btnReset.addEventListener('click', () => {
   btnGround.classList.add('active');
   btnTrain.classList.remove('active');
   btnMeasure.classList.remove('active');
+  measureLabel.classList.remove('visible');
   updateUI();
 });
 
@@ -129,16 +165,20 @@ function animate(time: number): void {
   // Update platform
   platform.update(state);
 
+  // Update clock time displays
+  platformClockTime.textContent = state.groundClockTime.toFixed(2);
+  trainClockTime.textContent = state.trainClockTime.toFixed(2);
+
   // Render 3D scene
   renderer.clear();
 
   // Render platform (background)
-  for (const drawData of platform.getDrawData()) {
+  for (const drawData of platform.getDrawData(state)) {
     renderer.render(drawData);
   }
 
   // Render train (foreground)
-  for (const drawData of train.getDrawData()) {
+  for (const drawData of train.getDrawData(state)) {
     renderer.render(drawData);
   }
 

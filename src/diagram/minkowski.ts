@@ -27,7 +27,8 @@ export class MinkowskiDiagram {
     platformWorldline: '#4ecdc4',
     simultaneityGround: 'rgba(255, 255, 255, 0.6)',
     simultaneityTrain: 'rgba(255, 217, 61, 0.6)',
-    nowMarker: '#ffffff'
+    nowMarker: '#ffffff',
+    primedAxes: '#ff9f43' // Orange for primed axes
   };
 
   constructor(canvas: HTMLCanvasElement) {
@@ -125,6 +126,96 @@ export class MinkowskiDiagram {
         const p = this.toCanvas(0, t);
         ctx.fillText(t.toString(), p.x - 20, p.y + 4);
       }
+    }
+  }
+
+  /**
+   * Draw primed axes (x', ct') for the train's reference frame
+   * x' axis has slope v (tilted up from x-axis)
+   * ct' axis has slope 1/v (tilted right from ct-axis)
+   * These axes are symmetric about the light cone (45° line)
+   */
+  private drawPrimedAxes(state: SimulationState): void {
+    const v = state.velocity;
+    if (v === 0) return; // No tilted axes when stationary
+
+    const ctx = this.ctx;
+
+    // x' axis: slope = v in x-ct space
+    // Line from negative to positive x, tilted upward
+    const x1 = this.xRange.min;
+    const x2 = this.xRange.max;
+    const t1_xprime = v * x1; // t = v * x for x' axis
+    const t2_xprime = v * x2;
+
+    // ct' axis: slope = 1/v in x-ct space
+    // Line going upward, tilted to the right
+    const t1_ctprime = this.tRange.min;
+    const t2_ctprime = this.tRange.max;
+    const x1_ctprime = v * t1_ctprime; // x = v * t for ct' axis
+    const x2_ctprime = v * t2_ctprime;
+
+    // Draw x' axis
+    ctx.setLineDash([6, 4]);
+    this.drawLine(x1, t1_xprime, x2, t2_xprime, this.colors.primedAxes, 2);
+
+    // Draw ct' axis
+    this.drawLine(x1_ctprime, t1_ctprime, x2_ctprime, t2_ctprime, this.colors.primedAxes, 2);
+    ctx.setLineDash([]);
+
+    // Axis labels for primed coordinates
+    ctx.fillStyle = this.colors.primedAxes;
+    ctx.font = 'bold 12px monospace';
+
+    // x' label
+    const xPrimeEnd = this.toCanvas(this.xRange.max - 2, v * (this.xRange.max - 2));
+    ctx.fillText("x'", xPrimeEnd.x + 5, xPrimeEnd.y - 5);
+
+    // ct' label
+    const ctPrimeEnd = this.toCanvas(v * (this.tRange.max - 2), this.tRange.max - 2);
+    ctx.fillText("ct'", ctPrimeEnd.x + 8, ctPrimeEnd.y);
+
+    // Draw tick marks on primed axes
+    ctx.font = '10px monospace';
+    const tickLength = 0.3;
+
+    // Calculate angle of x' axis for perpendicular ticks
+    const angle = Math.atan(v);
+
+    // Ticks on x' axis (every 5 units in the primed coordinate system)
+    for (let xp = 5; xp <= 15; xp += 5) {
+      // Position on x' axis in unprimed coordinates (using Lorentz contraction)
+      // x' = γ(x - vt), at t'=0: x' = γx when t=vx
+      const gamma = 1 / Math.sqrt(1 - v * v);
+      const xUnprimed = xp / gamma;
+      const tUnprimed = v * xUnprimed;
+
+      // Draw short tick perpendicular to x' axis
+      const dx = -Math.sin(angle) * tickLength;
+      const dt = Math.cos(angle) * tickLength;
+      this.drawLine(
+        xUnprimed - dx, tUnprimed - dt,
+        xUnprimed + dx, tUnprimed + dt,
+        this.colors.primedAxes, 1
+      );
+    }
+
+    // Ticks on ct' axis (every 5 units in the primed coordinate system)
+    for (let tp = 5; tp <= 15; tp += 5) {
+      // Position on ct' axis in unprimed coordinates
+      const gamma = 1 / Math.sqrt(1 - v * v);
+      const tUnprimed = tp / gamma;
+      const xUnprimed = v * tUnprimed;
+
+      // Draw short tick perpendicular to ct' axis
+      const angleCtPrime = Math.atan(1 / v);
+      const dx = -Math.sin(angleCtPrime) * tickLength;
+      const dt = Math.cos(angleCtPrime) * tickLength;
+      this.drawLine(
+        xUnprimed - dx, tUnprimed - dt,
+        xUnprimed + dx, tUnprimed + dt,
+        this.colors.primedAxes, 1
+      );
     }
   }
 
@@ -230,7 +321,7 @@ export class MinkowskiDiagram {
   /**
    * Draw legend
    */
-  private drawLegend(): void {
+  private drawLegend(state: SimulationState): void {
     const ctx = this.ctx;
     const x = 10;
     let y = 20;
@@ -256,6 +347,21 @@ export class MinkowskiDiagram {
     ctx.fillText('Train worldlines', x + 16, y);
     y += lineHeight;
 
+    // Primed axes (only show when v > 0)
+    if (state.velocity > 0) {
+      ctx.fillStyle = this.colors.primedAxes;
+      ctx.setLineDash([4, 2]);
+      ctx.strokeStyle = this.colors.primedAxes;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 6);
+      ctx.lineTo(x + 12, y - 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillText("x', ct' axes (train)", x + 16, y);
+      y += lineHeight;
+    }
+
     // Simultaneity
     ctx.fillStyle = '#aaaaaa';
     ctx.fillText('━ Simultaneity', x, y);
@@ -272,28 +378,49 @@ export class MinkowskiDiagram {
     const backX = state.trainBackPosition;
     const frontX = state.trainFrontPosition;
 
-    // Draw vertical measurement lines at endpoints
-    ctx.setLineDash([4, 4]);
+    // Draw measurement events as prominent dots on the worldlines
+    // These are the simultaneous measurement events in the ground frame
+    this.drawPoint(backX, t, '#ffff00', 8);  // Back measurement event
+    this.drawPoint(frontX, t, '#ffff00', 8); // Front measurement event
 
-    // Back measurement line
-    this.drawLine(backX, 0, backX, t + 2, '#ffff00', 1);
+    // Draw rings around the dots for emphasis
+    ctx.strokeStyle = '#ffff00';
+    ctx.lineWidth = 2;
+    const backP = this.toCanvas(backX, t);
+    const frontP = this.toCanvas(frontX, t);
+    ctx.beginPath();
+    ctx.arc(backP.x, backP.y, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(frontP.x, frontP.y, 12, 0, Math.PI * 2);
+    ctx.stroke();
 
-    // Front measurement line
-    this.drawLine(frontX, 0, frontX, t + 2, '#ffff00', 1);
+    // Draw horizontal line connecting the events (line of simultaneity)
+    this.drawLine(backX, t, frontX, t, '#ffff00', 3);
 
-    ctx.setLineDash([]);
-
-    // Draw measurement bracket at current time
-    const bracketY = t + 0.5;
+    // Draw measurement bracket with arrow ends
+    const bracketY = t + 0.8;
     this.drawLine(backX, bracketY, frontX, bracketY, '#ffff00', 2);
+
+    // Draw vertical lines from events to bracket
+    ctx.setLineDash([3, 3]);
+    this.drawLine(backX, t, backX, bracketY, '#ffff00', 1);
+    this.drawLine(frontX, t, frontX, bracketY, '#ffff00', 1);
+    ctx.setLineDash([]);
 
     // Draw measurement label
     const midX = (backX + frontX) / 2;
-    const p = this.toCanvas(midX, bracketY + 1);
+    const p = this.toCanvas(midX, bracketY + 1.2);
     ctx.fillStyle = '#ffff00';
-    ctx.font = 'bold 11px monospace';
+    ctx.font = 'bold 12px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`L = ${state.observedTrainLength.toFixed(1)}`, p.x, p.y);
+    ctx.fillText(`L = ${state.observedTrainLength.toFixed(1)} m`, p.x, p.y);
+
+    // Add "simultaneous in ground frame" annotation
+    const annotP = this.toCanvas(midX, t - 1.5);
+    ctx.font = '10px monospace';
+    ctx.fillText('Simultaneous measurement', annotP.x, annotP.y);
+    ctx.fillText('(ground frame)', annotP.x, annotP.y + 12);
     ctx.textAlign = 'left';
   }
 
@@ -332,12 +459,13 @@ export class MinkowskiDiagram {
     // Draw diagram elements
     this.drawLightCone();
     this.drawAxes();
+    this.drawPrimedAxes(state);  // Draw train's coordinate axes
     this.drawPlatformWorldlines();
     this.drawTrainWorldlines(state);
     this.drawSimultaneityLine(state);
     this.drawNowMarkers(state);
     this.drawMeasurement(state);
-    this.drawLegend();
+    this.drawLegend(state);
     this.drawFrameIndicator(state);
   }
 }

@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lorentz Lab - Special Relativity Visualization</title>
-  <script type="module" crossorigin src="./assets/index-DrCIPdo0.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DRNFaC1a.css">
+  <script type="module" crossorigin src="./assets/index-CzyudMwp.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-nPPUvVuc.css">
 </head>
 <body>
   <div id="app">
@@ -22,6 +22,8 @@
           <div class="scene-label platform-label">Platform observers</div>
         </div>
         <div id="paused-indicator">PAUSED</div>
+        <div id="measure-flash"></div>
+        <div id="measure-label"></div>
       </div>
       <div id="diagram-container">
         <canvas id="minkowski-canvas"></canvas>
@@ -46,6 +48,11 @@
         <span>γ = <span id="gamma-value">1.00</span></span>
         <span>L₀ = <span id="proper-length">10.0</span> m</span>
         <span>L = <span id="observed-length">10.0</span> m</span>
+      </div>
+
+      <div class="control-group clocks">
+        <span class="clock-label platform-clock">Platform Clock: <span id="platform-clock-time">0.00</span>s</span>
+        <span class="clock-label train-clock">Train Clock: <span id="train-clock-time">0.00</span>s</span>
       </div>
 
       <div class="control-group">

@@ -7,10 +7,11 @@ import { WebGLRenderer, DrawData } from '../webgl/renderer';
 import { createBoxGeometry, createGridGeometry } from '../webgl/geometry';
 import { SimulationState } from '../state/simulation';
 import { contractedLength } from '../physics/lorentz';
+import { createClock, Clock } from './clock';
 
 export interface Platform {
   update(state: SimulationState): void;
-  getDrawData(): DrawData[];
+  getDrawData(state: SimulationState): DrawData[];
 }
 
 // Positions for platform observers/markers
@@ -32,6 +33,9 @@ export function createPlatform(renderer: WebGLRenderer): Platform {
   // Model matrices
   const groundMatrix = mat4Identity();
   const gridMatrix = mat4Identity();
+
+  // Create clock on platform (cyan face, white hand)
+  const platformClock: Clock = createClock(renderer, 0.6, [0.3, 0.8, 0.76], [1.0, 1.0, 1.0]);
 
   function update(state: SimulationState): void {
     // In train frame, platform appears contracted
@@ -55,9 +59,14 @@ export function createPlatform(renderer: WebGLRenderer): Platform {
       mat4Translate(markerMatrices[i], markerMatrices[i], [pos * scale, 0.5, 3.5]);
       mat4Scale(markerMatrices[i], markerMatrices[i], [0.2, 1, 0.2]);
     });
+
+    // Update clock position (at origin marker) and time
+    // Platform clock shows ground frame coordinate time
+    platformClock.setPosition(0 * scale, 1.5, 3.5);
+    platformClock.setTime(state.groundClockTime);
   }
 
-  function getDrawData(): DrawData[] {
+  function getDrawData(state: SimulationState): DrawData[] {
     const data: DrawData[] = [
       {
         geometry: groundGeometry,
@@ -71,14 +80,21 @@ export function createPlatform(renderer: WebGLRenderer): Platform {
       }
     ];
 
-    // Add position markers
+    // Add position markers (glow yellow in measure mode)
+    const markerColor: [number, number, number] = state.measureMode
+      ? [1.0, 1.0, 0.3] // Bright yellow when measuring
+      : [0.3, 0.8, 0.76]; // #4ecdc4 - cyan markers
+
     markerMatrices.forEach((matrix, i) => {
       data.push({
         geometry: markerGeometries[i],
         modelMatrix: matrix,
-        color: [0.3, 0.8, 0.76] // #4ecdc4 - cyan markers
+        color: markerColor
       });
     });
+
+    // Add platform clock draw data
+    data.push(...platformClock.getDrawData());
 
     return data;
   }

@@ -14,6 +14,10 @@ export class SimulationState {
   private _paused: boolean = false;
   private _measureMode: boolean = false;
 
+  // Clock times (for time dilation visualization)
+  private _groundClockTime: number = 0;
+  private _trainProperTime: number = 0; // Proper time on train clock
+
   // Constants
   readonly trainProperLength: number = 10; // Proper length of train
   readonly platformLength: number = 30;
@@ -90,6 +94,40 @@ export class SimulationState {
   }
 
   /**
+   * Get ground clock time (coordinate time in ground frame)
+   */
+  get groundClockTime(): number {
+    return this._groundClockTime;
+  }
+
+  /**
+   * Get train clock time (proper time on train)
+   * In ground frame: runs slower by factor 1/γ
+   * In train frame: runs at normal rate
+   */
+  get trainClockTime(): number {
+    return this._trainProperTime;
+  }
+
+  /**
+   * Get the displayed time on train clock based on current frame
+   * Ground frame sees train clock running slow
+   * Train frame sees train clock at normal rate
+   */
+  get displayedTrainClockTime(): number {
+    return this._trainProperTime;
+  }
+
+  /**
+   * Get the displayed time on ground clock based on current frame
+   * Ground frame sees ground clock at normal rate
+   * Train frame sees ground clock running slow
+   */
+  get displayedGroundClockTime(): number {
+    return this._groundClockTime;
+  }
+
+  /**
    * Get observed train length in current frame
    */
   get observedTrainLength(): number {
@@ -133,11 +171,22 @@ export class SimulationState {
    */
   tick(dt: number): void {
     if (!this._paused) {
-      this._time += dt * 3; // Speed up time for visualization
+      const scaledDt = dt * 3; // Speed up time for visualization
+      this._time += scaledDt;
+
+      // Ground clock always ticks at coordinate time rate
+      this._groundClockTime += scaledDt;
+
+      // Train clock ticks at proper time rate (slower by 1/γ in ground frame)
+      // This is because proper time dτ = dt/γ
+      const g = this.gamma;
+      this._trainProperTime += scaledDt / g;
 
       // Reset when train passes far enough
       if (this.trainBackPosition > 25) {
         this._time = 0;
+        this._groundClockTime = 0;
+        this._trainProperTime = 0;
       }
     }
   }
@@ -151,5 +200,7 @@ export class SimulationState {
     this._frame = 'ground';
     this._measureMode = false;
     this._paused = false;
+    this._groundClockTime = 0;
+    this._trainProperTime = 0;
   }
 }
